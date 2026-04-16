@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEXUS // COMMAND CENTER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@400;500;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Boot sequence overlay -->
+  <div class="boot-overlay" id="boot-overlay">
+    <div class="boot-content">
+      <div class="boot-logo">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="60" cy="60" r="55" stroke="currentColor" stroke-width="1" fill="none" opacity="0.3"/>
+          <circle cx="60" cy="60" r="45" stroke="currentColor" stroke-width="1.5" fill="none"/>
+          <circle cx="60" cy="60" r="30" stroke="currentColor" stroke-width="2" fill="none"/>
+          <circle cx="60" cy="60" r="8" fill="currentColor"/>
+          <path d="M60 5 L60 20 M60 100 L60 115 M5 60 L20 60 M100 60 L115 60" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M25 25 L35 35 M85 85 L95 95 M25 95 L35 85 M85 35 L95 25" stroke="currentColor" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="boot-title">N · E · X · U · S</div>
+      <div class="boot-subtitle">NEURAL EXECUTION &amp; UTILITY SYSTEM · MK II</div>
+      <div class="boot-log" id="boot-log"></div>
+      <div class="boot-bar"><div class="boot-bar-fill" id="boot-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Background effects -->
+  <div class="bg-grid"></div>
+  <div class="bg-scanlines"></div>
+  <div class="bg-glow"></div>
+  <div class="bg-radar"></div>
+  <canvas class="bg-particles" id="particles-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="hud-header">
+      <div class="hud-brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="2" fill="currentColor"/>
+            <path d="M12 2 L12 6 M12 18 L12 22 M2 12 L6 12 M18 12 L22 12" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>N · E · X · U · S</h1>
+          <span class="brand-tag">NEURAL COMMAND CENTER // v0.2 · MK II</span>
+        </div>
+      </div>
+
+      <div class="hud-center-stats">
+        <div class="mini-stat">
+          <span class="mini-label">CPU</span>
+          <div class="mini-bar"><div class="mini-bar-fill" id="cpu-bar"></div></div>
+          <span class="mini-val" id="cpu-val">--</span>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-label">MEM</span>
+          <div class="mini-bar"><div class="mini-bar-fill" id="mem-bar"></div></div>
+          <span class="mini-val" id="mem-val">--</span>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-label">NET</span>
+          <div class="mini-bar"><div class="mini-bar-fill net" id="net-bar"></div></div>
+          <span class="mini-val" id="net-val">--</span>
+        </div>
+      </div>
+
+      <div class="hud-status">
+        <div class="status-pill" id="connection-status">
+          <span class="status-dot"></span>
+          <span class="status-label">BOOTING</span>
+        </div>
+        <div class="clock" id="clock">--:--:--</div>
+      </div>
+    </header>
+
+    <!-- Main three-column grid -->
+    <main class="hud-main">
+      <!-- LEFT: Process Log Stream -->
+      <section class="panel panel-logs">
+        <div class="panel-header">
+          <div class="panel-label">PROCESS STREAM</div>
+          <div class="panel-sublabel" id="log-count">0 EVENTS</div>
+        </div>
+        <div class="log-stream" id="log-stream"></div>
+        <div class="log-footer">
+          <div class="log-footer-item">
+            <span class="log-footer-label">TOKENS</span>
+            <span class="log-footer-val" id="tokens-val">0</span>
+          </div>
+          <div class="log-footer-item">
+            <span class="log-footer-label">TOOLS FIRED</span>
+            <span class="log-footer-val" id="tools-fired">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER: Voice + Conversation -->
+      <section class="panel panel-voice">
+        <div class="panel-header">
+          <div class="panel-label">NEURAL INTERFACE</div>
+          <div class="panel-sublabel" id="llm-label">OFFLINE</div>
+        </div>
+
+        <!-- Audio Visualizer -->
+        <div class="viz-container">
+          <canvas class="viz-canvas" id="viz-canvas"></canvas>
+          <div class="viz-center">
+            <div class="viz-ring viz-ring-outer"></div>
+            <div class="viz-ring viz-ring-mid"></div>
+            <div class="viz-ring viz-ring-inner"></div>
+            <div class="viz-state" id="viz-state">STANDBY</div>
+          </div>
+        </div>
+
+        <!-- Chat log (smaller now) -->
+        <div class="chat-log" id="chat-log"></div>
+
+        <!-- Input controls -->
+        <div class="chat-footer">
+          <button class="voice-btn" id="voice-btn" title="Hold SPACE or click to talk">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z" fill="currentColor"/>
+              <path d="M19 11c0 3.87-3.13 7-7 7s-7-3.13-7-7M12 19v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="btn-label" id="voice-label">HOLD TO SPEAK</span>
+          </button>
+
+          <form class="text-input-row" id="text-form">
+            <input
+              type="text"
+              id="text-input"
+              placeholder="> enter command, boss..."
+              autocomplete="off"
+            />
+            <button type="submit" class="send-btn" aria-label="Send">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h16m0 0l-6-6m6 6l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <div class="kbd-hints">
+          <span><kbd>SPACE</kbd> hold to talk</span>
+          <span><kbd>/</kbd> focus input</span>
+          <span><kbd>ESC</kbd> cancel</span>
+        </div>
+      </section>
+
+      <!-- RIGHT: Live Intel -->
+      <section class="panel panel-intel">
+        <div class="panel-header">
+          <div class="panel-label">LIVE INTEL</div>
+          <div class="panel-sublabel" id="tool-activity">IDLE</div>
+        </div>
+
+        <div class="cards-grid" id="cards-grid">
+          <div class="card card-system">
+            <div class="card-header">
+              <span class="card-tag">SYSTEM</span>
+              <span class="card-time" id="system-time"></span>
+            </div>
+            <div class="card-body">
+              <div class="stat-row"><span>STATUS</span><span class="stat-val" id="stat-status">BOOTING</span></div>
+              <div class="stat-row"><span>TOOLS</span><span class="stat-val" id="stat-tools">—</span></div>
+              <div class="stat-row"><span>MODEL</span><span class="stat-val" id="stat-llm">—</span></div>
+              <div class="stat-row"><span>UPTIME</span><span class="stat-val" id="stat-uptime">00:00</span></div>
+            </div>
+          </div>
+
+          <div class="card card-hint">
+            <div class="card-body">
+              <div class="hint-title">TRY ASKING</div>
+              <ul class="hint-list">
+                <li>"What's happening in the world?"</li>
+                <li>"How's the market today?"</li>
+                <li>"Weather in Mumbai"</li>
+                <li>"Latest tech news"</li>
+                <li>"Bitcoin price"</li>
+                <li>"Tell me about India"</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Ticker footer -->
+    <footer class="hud-footer">
+      <div class="footer-left">
+        <span class="dot"></span> NEXUS PROTOCOL · ACTIVE
+      </div>
+      <div class="ticker-wrapper">
+        <div class="ticker" id="ticker">
+          NEURAL COMMAND CENTER READY · MULTI-AGENT ORCHESTRATION ONLINE · 13 TOOLS LOADED · MCP PROTOCOL ACTIVE · VOICE PIPELINE ENGAGED · STANDING BY FOR THE BOSS
+        </div>
+      </div>
+      <div class="footer-right">
+        MCP://8000 · AGENT://8001
+      </div>
+    </footer>
+  </div>
+
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>
